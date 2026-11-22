@@ -4,8 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
@@ -18,6 +21,7 @@ import java.util.List;
 public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
+    private final IEquipementRepository equipementRepository;
 
     @Override
     public Vehicule create(Vehicule vehicule) {
@@ -94,5 +98,55 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
         
         vehiculeRepository.deleteById(id);
+    }
+
+    /**
+     * Affecter un équipement à un véhicule (relation ManyToMany)
+     */
+    @Override
+    public VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement) {
+        log.info("Affectation de l'équipement {} au véhicule {}", idEquipement, idVehicule);
+        
+        // 1. Récupérer le véhicule
+        Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule introuvable avec l'ID: " + idVehicule));
+        
+        // 2. Récupérer l'équipement
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement introuvable avec l'ID: " + idEquipement));
+        
+        // 3. Ajouter l'équipement au véhicule (relation ManyToMany)
+        vehicule.getEquipements().add(equipement);
+        
+        // 4. Sauvegarder le véhicule (cascade gérée automatiquement)
+        Vehicule savedVehicule = vehiculeRepository.save(vehicule);
+        
+        log.info("Equipement {} ({}) affecté au véhicule {} ({})", 
+                idEquipement, equipement.getLibelle(), idVehicule, vehicule.getImmatriculation());
+        
+        // 5. Convertir en DTO et retourner
+        return mapToVehiculeDTO(savedVehicule);
+    }
+
+    /**
+     * Méthode utilitaire pour convertir Vehicule en VehiculeDTO
+     */
+    private VehiculeDTO mapToVehiculeDTO(Vehicule vehicule) {
+        VehiculeDTO.VehiculeDTOBuilder builder = VehiculeDTO.builder()
+                .idVehicule(vehicule.getIdVehicule())
+                .immatriculation(vehicule.getImmatriculation())
+                .marque(vehicule.getMarque())
+                .modele(vehicule.getModele())
+                .categorie(vehicule.getCategorie())
+                .tarifJournalier(vehicule.getTarifJournalier())
+                .statut(vehicule.getStatut());
+        
+        // Ajouter info agence si présente
+        if (vehicule.getAgence() != null) {
+            builder.agenceId(vehicule.getAgence().getIdAgence())
+                   .agenceNom(vehicule.getAgence().getNom());
+        }
+        
+        return builder.build();
     }
 }

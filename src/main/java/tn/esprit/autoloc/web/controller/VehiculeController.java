@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.dto.VehiculeResponseDTO;
 import tn.esprit.autoloc.dto.mapper.VehiculeMapper;
@@ -92,5 +93,20 @@ public class VehiculeController {
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long id) {
         vehiculeService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // ========== Endpoints métier d'affectation ==========
+
+    @PutMapping("/{idVehicule}/affecter-equipement/{idEquipement}")
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Équipement affecté au véhicule avec succès"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")
+    })
+    public ResponseEntity<VehiculeDTO> affecterVehiculeAEquipement(
+            @Parameter(description = "Identifiant du véhicule") @PathVariable Long idVehicule,
+            @Parameter(description = "Identifiant de l'équipement") @PathVariable Long idEquipement) {
+        VehiculeDTO responseDTO = vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+        return ResponseEntity.ok(responseDTO);
     }
 }

@@ -1,6 +1,8 @@
 package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
+
 import java.util.List;
 
 public interface IVehiculeService {
@@ -9,4 +11,7 @@ public interface IVehiculeService {
     List<Vehicule> findAll();
     Vehicule update(Long id, Vehicule vehicule);
     void deleteById(Long id);
+    
+    // Méthodes métier d'affectation
+    VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement);
 }

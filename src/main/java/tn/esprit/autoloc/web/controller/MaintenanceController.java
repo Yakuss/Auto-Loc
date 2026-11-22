@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.dto.MaintenanceRequestDTO;
 import tn.esprit.autoloc.dto.MaintenanceResponseDTO;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.dto.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.service.IMaintenanceService;
 
@@ -92,5 +93,20 @@ public class MaintenanceController {
             @Parameter(description = "Identifiant de la maintenance") @PathVariable Long id) {
         maintenanceService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // ========== Endpoints métier d'affectation ==========
+
+    @PostMapping("/affecter")
+    @Operation(summary = "Créer une maintenance et l'affecter à un véhicule par immatriculation")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Maintenance créée et affectée avec succès"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    })
+    public ResponseEntity<VehiculeDTO> affecterMaintenanceAvehicule(
+            @Parameter(description = "Description de la maintenance") @RequestParam String description,
+            @Parameter(description = "Immatriculation du véhicule") @RequestParam String immatriculation) {
+        VehiculeDTO responseDTO = maintenanceService.affecterMaintenanceAvehicule(description, immatriculation);
+        return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
 }

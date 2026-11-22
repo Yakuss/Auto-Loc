@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ReservationRequestDTO;
 import tn.esprit.autoloc.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.dto.mapper.ReservationMapper;
 import tn.esprit.autoloc.service.IReservationService;
 
@@ -92,5 +93,34 @@ public class ReservationController {
             @Parameter(description = "Identifiant de la réservation") @PathVariable Long id) {
         reservationService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // ========== Endpoints métier d'affectation ==========
+
+    @PutMapping("/{idReservation}/affecter-client")
+    @Operation(summary = "Affecter une réservation à un client (par nom et prénom)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation affectée au client avec succès"),
+            @ApiResponse(responseCode = "404", description = "Réservation ou client introuvable")
+    })
+    public ResponseEntity<ReservationResponseDTO> affecterReservationAClient(
+            @Parameter(description = "Identifiant de la réservation") @PathVariable Long idReservation,
+            @Parameter(description = "Nom du client") @RequestParam String nom,
+            @Parameter(description = "Prénom du client") @RequestParam String prenom) {
+        ReservationResponseDTO responseDTO = reservationService.affecterReservationAClient(idReservation, nom, prenom);
+        return ResponseEntity.ok(responseDTO);
+    }
+
+    @PostMapping("/avec-contrat")
+    @Operation(summary = "Créer une réservation avec son contrat associé en une transaction")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Réservation et contrat créés avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Client ou véhicule introuvable")
+    })
+    public ResponseEntity<ReservationResponseDTO> creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        ReservationResponseDTO responseDTO = reservationService.creerReservationEtContratAssocie(requestDTO);
+        return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
 }

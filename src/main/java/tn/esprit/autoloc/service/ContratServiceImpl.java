@@ -1,21 +1,29 @@
 package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.dto.ContratDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IContratRepository;
+import tn.esprit.autoloc.repository.IReservationRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final IReservationRepository reservationRepository;
 
     @Override
     public Contrat create(Contrat contrat) {
@@ -75,5 +83,73 @@ public class ContratServiceImpl implements IContratService {
         
         // La suppression d'un contrat supprime ses paiements par cascade
         contratRepository.deleteById(id);
+    }
+
+    /**
+     * Créer un contrat et l'affecter à une réservation identifiée par ses dates de début et fin
+     */
+    @Override
+    public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        log.info("Création d'un contrat signé le {} pour la réservation du {} au {}", 
+                dateSignature, dateDebut, dateFin);
+        
+        // 1. Rechercher la réservation par ses dates
+        Reservation reservation = reservationRepository.findByDateDebutAndDateFin(dateDebut, dateFin)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Reservation introuvable avec dateDebut=%s et dateFin=%s", dateDebut, dateFin)));
+        
+        // 2. Vérifier qu'un contrat n'existe pas déjà pour cette réservation
+        if (reservation.getContrat() != null) {
+            throw new IllegalArgumentException(
+                    "Un contrat existe déjà pour cette réservation (ID: " + reservation.getContrat().getIdContrat() + ")");
+        }
+        
+        // 3. Calculer le montant total (nombre de jours * tarif journalier)
+        BigDecimal montantTotal = BigDecimal.ZERO;
+        if (reservation.getVehicule() != null && reservation.getVehicule().getTarifJournalier() != null) {
+            long nombreJours = ChronoUnit.DAYS.between(dateDebut, dateFin);
+            if (nombreJours < 1) nombreJours = 1; // Minimum 1 jour
+            montantTotal = reservation.getVehicule().getTarifJournalier()
+                    .multiply(BigDecimal.valueOf(nombreJours));
+        }
+        
+        // 4. Créer le contrat
+        Contrat contrat = new Contrat();
+        contrat.setDateSignature(dateSignature);
+        contrat.setMontantTotal(montantTotal);
+        contrat.setValide(true);
+        contrat.setReservation(reservation);
+        
+        // 5. Lier la réservation au contrat
+        reservation.setContrat(contrat);
+        
+        // 6. Sauvegarder le contrat
+        Contrat savedContrat = contratRepository.save(contrat);
+        
+        log.info("Contrat créé (ID: {}) et affecté à la réservation {} (montant: {})", 
+                savedContrat.getIdContrat(), reservation.getIdReservation(), montantTotal);
+        
+        // 7. Convertir en DTO et retourner
+        return mapToContratDTO(savedContrat);
+    }
+
+    /**
+     * Méthode utilitaire pour convertir Contrat en ContratDTO
+     */
+    private ContratDTO mapToContratDTO(Contrat contrat) {
+        ContratDTO.ContratDTOBuilder builder = ContratDTO.builder()
+                .idContrat(contrat.getIdContrat())
+                .dateSignature(contrat.getDateSignature())
+                .montantTotal(contrat.getMontantTotal())
+                .valide(contrat.getValide());
+        
+        // Ajouter info réservation si présente
+        if (contrat.getReservation() != null) {
+            builder.reservationId(contrat.getReservation().getIdReservation())
+                   .reservationDateDebut(contrat.getReservation().getDateDebut())
+                   .reservationDateFin(contrat.getReservation().getDateFin());
+        }
+        
+        return builder.build();
     }
 }
