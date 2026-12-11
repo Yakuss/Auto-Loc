@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.dto.ClientRequestDTO;
 import tn.esprit.autoloc.dto.ClientResponseDTO;
+import tn.esprit.autoloc.dto.Top5ClientDTO;
 import tn.esprit.autoloc.dto.mapper.ClientMapper;
 import tn.esprit.autoloc.service.IClientService;
 
@@ -92,5 +93,17 @@ public class ClientController {
             @Parameter(description = "Identifiant du client") @PathVariable Long id) {
         clientService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+    
+    // ========== Atelier 9 - JPQL Query Endpoint ==========
+
+    @GetMapping("/top5")
+    @Operation(summary = "JPQL QUERY 4: Top 5 des clients par nombre de réservations")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Top 5 calculé")
+    })
+    public ResponseEntity<List<Top5ClientDTO>> getTop5ClientsParNombreReservations() {
+        List<Top5ClientDTO> top5 = clientService.getTop5ClientsParNombreReservations();
+        return ResponseEntity.ok(top5);
     }
 }

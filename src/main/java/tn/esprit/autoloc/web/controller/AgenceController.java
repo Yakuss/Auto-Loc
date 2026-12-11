@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.dto.ChiffreAffairesAgenceDTO;
 import tn.esprit.autoloc.dto.mapper.AgenceMapper;
 import tn.esprit.autoloc.service.IAgenceService;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -92,5 +94,28 @@ public class AgenceController {
             @Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
         agenceService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+    
+    // ========== Atelier 9 - Keyword & JPQL Queries Endpoints ==========
+
+    @GetMapping("/contrats-montant")
+    @Operation(summary = "KEYWORD QUERY 3: Agences avec contrats supérieurs à un montant")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des agences récupérée")
+    })
+    public ResponseEntity<List<AgenceResponseDTO>> getAgencesAvecContratsMontantSuperieur(
+            @Parameter(description = "Montant minimum") @RequestParam BigDecimal montant) {
+        List<AgenceResponseDTO> agences = agenceService.getAgencesAvecContratsMontantSuperieur(montant);
+        return ResponseEntity.ok(agences);
+    }
+
+    @GetMapping("/chiffre-affaires")
+    @Operation(summary = "JPQL QUERY 2: Chiffre d'affaires par agence")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Chiffre d'affaires calculé")
+    })
+    public ResponseEntity<List<ChiffreAffairesAgenceDTO>> getChiffreAffairesParAgence() {
+        List<ChiffreAffairesAgenceDTO> chiffreAffaires = agenceService.getChiffreAffairesParAgence();
+        return ResponseEntity.ok(chiffreAffaires);
     }
 }

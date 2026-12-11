@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import tn.esprit.autoloc.domain.Reservation;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
@@ -19,4 +20,17 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
     @Query("SELECT r FROM Reservation r WHERE r.dateDebut = :dateDebut AND r.dateFin = :dateFin")
     Optional<Reservation> findByDateDebutAndDateFin(@Param("dateDebut") LocalDate dateDebut, 
                                                       @Param("dateFin") LocalDate dateFin);
+    
+    // ========== KEYWORD QUERIES ==========
+    
+    /**
+     * KEYWORD QUERY 2: Liste des réservations d'un client pour un véhicule donné
+     * dont la date fin est entre deux dates, ordonné par date fin décroissant
+     */
+    List<Reservation> findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long clientId, 
+            Long vehiculeId, 
+            LocalDate dateDebut, 
+            LocalDate dateFin
+    );
 }

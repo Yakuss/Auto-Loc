@@ -4,6 +4,7 @@ import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IReservationService {
@@ -16,4 +17,12 @@ public interface IReservationService {
     // Méthodes métier d'affectation
     ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom);
     ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
+    
+    // ========== Atelier 9 - Keyword Queries ==========
+    List<ReservationResponseDTO> getReservationsClientVehiculeEntreDates(
+            Long clientId, 
+            Long vehiculeId, 
+            LocalDate dateDebut, 
+            LocalDate dateFin
+    );
 }

@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ContratDTO;
+import tn.esprit.autoloc.dto.ContratResponseDTO;
+import tn.esprit.autoloc.dto.mapper.ContratMapper;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
@@ -15,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -24,6 +27,7 @@ public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
     private final IReservationRepository reservationRepository;
+    private final ContratMapper contratMapper;
 
     @Override
     public Contrat create(Contrat contrat) {
@@ -151,5 +155,37 @@ public class ContratServiceImpl implements IContratService {
         }
         
         return builder.build();
+    }
+    
+    // ========== Atelier 9 - Keyword Queries Implementation ==========
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponseDTO> getContratsParClient(String nom, String prenom) {
+        log.info("Recherche des contrats pour le client {} {}", nom, prenom);
+        
+        List<Contrat> contrats = contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom);
+        
+        log.info("Trouvé {} contrat(s) pour {} {}", contrats.size(), nom, prenom);
+        
+        return contrats.stream()
+                .map(contratMapper::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+    
+    // ========== Atelier 9 - JPQL Queries Implementation ==========
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponseDTO> getContratsArrivantAEcheanceSousNHeures(int heures) {
+        log.info("Recherche des contrats arrivant à échéance sous {} heures", heures);
+        
+        List<Contrat> contrats = contratRepository.findContratsArrivantAEcheanceSousNHeures(heures);
+        
+        log.info("Trouvé {} contrat(s) arrivant à échéance sous {} heures", contrats.size(), heures);
+        
+        return contrats.stream()
+                .map(contratMapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 }

@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.dto.mapper.ReservationMapper;
 import tn.esprit.autoloc.service.IReservationService;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -122,5 +124,22 @@ public class ReservationController {
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         ReservationResponseDTO responseDTO = reservationService.creerReservationEtContratAssocie(requestDTO);
         return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
+    }
+    
+    // ========== Atelier 9 - Keyword Query Endpoint ==========
+
+    @GetMapping("/client-vehicule")
+    @Operation(summary = "KEYWORD QUERY 2: Réservations d'un client pour un véhicule entre deux dates")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des réservations récupérée")
+    })
+    public ResponseEntity<List<ReservationResponseDTO>> getReservationsClientVehiculeEntreDates(
+            @Parameter(description = "ID du client") @RequestParam Long clientId,
+            @Parameter(description = "ID du véhicule") @RequestParam Long vehiculeId,
+            @Parameter(description = "Date début (YYYY-MM-DD)") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @Parameter(description = "Date fin (YYYY-MM-DD)") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        List<ReservationResponseDTO> reservations = reservationService
+                .getReservationsClientVehiculeEntreDates(clientId, vehiculeId, dateDebut, dateFin);
+        return ResponseEntity.ok(reservations);
     }
 }

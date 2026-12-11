@@ -5,10 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.dto.Top5ClientDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -92,5 +94,36 @@ public class ClientServiceImpl implements IClientService {
         }
         
         clientRepository.deleteById(id);
+    }
+    
+    // ========== Atelier 9 - JPQL Queries Implementation ==========
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<Top5ClientDTO> getTop5ClientsParNombreReservations() {
+        log.info("Recherche du top 5 des clients par nombre de réservations");
+        
+        List<Object[]> results = clientRepository.findTop5ClientsByNombreReservations();
+        
+        // Limiter aux 5 premiers
+        List<Top5ClientDTO> top5 = results.stream()
+                .limit(5)
+                .map(result -> {
+                    Client client = (Client) result[0];
+                    Long nombreReservations = (Long) result[1];
+                    
+                    return Top5ClientDTO.builder()
+                            .idClient(client.getIdClient())
+                            .nom(client.getNom())
+                            .prenom(client.getPrenom())
+                            .email(client.getEmail())
+                            .nombreReservations(nombreReservations)
+                            .build();
+                })
+                .collect(Collectors.toList());
+        
+        log.info("Top 5 clients calculé avec succès");
+        
+        return top5;
     }
 }

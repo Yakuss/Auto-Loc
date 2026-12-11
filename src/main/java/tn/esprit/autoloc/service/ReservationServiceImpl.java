@@ -18,7 +18,9 @@ import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -169,5 +171,25 @@ public class ReservationServiceImpl implements IReservationService {
         
         // 8. Retourner le DTO
         return reservationMapper.toResponseDTO(savedReservation);
+    }
+    
+    // ========== Atelier 9 - Keyword Queries Implementation ==========
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> getReservationsClientVehiculeEntreDates(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin) {
+        log.info("Recherche réservations pour client {} et véhicule {} entre {} et {}", 
+                clientId, vehiculeId, dateDebut, dateFin);
+        
+        List<Reservation> reservations = reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateDebut, dateFin);
+        
+        log.info("Trouvé {} réservation(s)", reservations.size());
+        
+        return reservations.stream()
+                .map(reservationMapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 }

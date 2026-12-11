@@ -4,15 +4,20 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.dto.VehiculeDTO;
+import tn.esprit.autoloc.dto.VehiculeResponseDTO;
+import tn.esprit.autoloc.dto.mapper.VehiculeMapper;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +27,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
     private final IEquipementRepository equipementRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
     public Vehicule create(Vehicule vehicule) {
@@ -148,5 +154,24 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
         
         return builder.build();
+    }
+    
+    // ========== Atelier 9 - JPQL Queries Implementation ==========
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponseDTO> getVehiculesDisponibles(
+            String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        log.info("Recherche véhicules disponibles: ville={}, catégorie={}, période={} à {}", 
+                ville, categorie, dateDebut, dateFin);
+        
+        List<Vehicule> vehicules = vehiculeRepository
+                .findVehiculesDisponiblesPourVilleCategorieEtPeriode(ville, categorie, dateDebut, dateFin);
+        
+        log.info("Trouvé {} véhicule(s) disponible(s)", vehicules.size());
+        
+        return vehicules.stream()
+                .map(vehiculeMapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 }

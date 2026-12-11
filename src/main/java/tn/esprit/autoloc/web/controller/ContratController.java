@@ -113,4 +113,30 @@ public class ContratController {
         ContratDTO responseDTO = contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
         return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
+    
+    // ========== Atelier 9 - Keyword & JPQL Queries Endpoints ==========
+
+    @GetMapping("/client")
+    @Operation(summary = "KEYWORD QUERY 1: Contrats d'un client par nom et prénom")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des contrats récupérée"),
+            @ApiResponse(responseCode = "404", description = "Client introuvable")
+    })
+    public ResponseEntity<List<ContratResponseDTO>> getContratsParClient(
+            @Parameter(description = "Nom du client") @RequestParam String nom,
+            @Parameter(description = "Prénom du client") @RequestParam String prenom) {
+        List<ContratResponseDTO> contrats = contratService.getContratsParClient(nom, prenom);
+        return ResponseEntity.ok(contrats);
+    }
+
+    @GetMapping("/echeance")
+    @Operation(summary = "JPQL QUERY 3: Contrats arrivant à échéance sous N heures")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des contrats récupérée")
+    })
+    public ResponseEntity<List<ContratResponseDTO>> getContratsArrivantAEcheance(
+            @Parameter(description = "Nombre d'heures") @RequestParam(defaultValue = "48") int heures) {
+        List<ContratResponseDTO> contrats = contratService.getContratsArrivantAEcheanceSousNHeures(heures);
+        return ResponseEntity.ok(contrats);
+    }
 }
