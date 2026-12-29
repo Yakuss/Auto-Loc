@@ -68,6 +68,12 @@
             <version>2.6.0</version>
         </dependency>
 
+        <!-- Spring AOP for Aspect-Oriented Programming -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
         <!-- Testing (Includes JUnit, Mockito, etc.) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -11,6 +11,7 @@ import tn.esprit.autoloc.repository.IContratRepository;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service planifié pour gérer les contrats
@@ -56,7 +57,7 @@ public class ContratSchedulerService {
                         LocalDate dateFin = contrat.getReservation().getDateFin();
                         return !dateFin.isBefore(aujourdhui) && !dateFin.isAfter(dans48Heures);
                     })
-                    .toList();
+                    .collect(Collectors.toList());
             
             if (contratsProchesEcheance.isEmpty()) {
                 log.info("Aucun contrat n'arrive à échéance dans les 48 heures");

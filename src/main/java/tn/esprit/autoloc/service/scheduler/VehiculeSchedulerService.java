@@ -14,6 +14,7 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service planifié pour gérer automatiquement le statut des véhicules
@@ -58,7 +59,7 @@ public class VehiculeSchedulerService {
                         reservation.getStatut() == StatutReservation.EN_ATTENTE)
                     .filter(reservation -> reservation.getDateFin() != null)
                     .filter(reservation -> reservation.getDateFin().isBefore(aujourdhui))
-                    .toList();
+                    .collect(Collectors.toList());
             
             if (reservationsActives.isEmpty()) {
                 log.info("Aucune réservation à terminer aujourd'hui");
